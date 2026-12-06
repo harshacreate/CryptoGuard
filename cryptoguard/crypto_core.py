@@ -249,6 +249,8 @@ def decrypt_envelope(envelope: Dict, password: str) -> bytes:
         raise ValueError("malformed .cguard binary field")
     if not isinstance(envelope["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", envelope["sha256"]):
         raise ValueError("invalid .cguard digest")
+    if len(ciphertext) - 16 != envelope["size"]:
+        raise ValueError(".cguard ciphertext size does not match plaintext size")
     key = _derive_key(password, salt)
     plaintext = AESGCM(key).decrypt(nonce, ciphertext, _envelope_aad(envelope))
     if len(plaintext) != envelope["size"] or not secrets.compare_digest(

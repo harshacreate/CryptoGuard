@@ -88,3 +88,7 @@ More information
 [Full project report](report/CryptoGuard_Project_Report.pdf)
 
 The code is under the MIT license. The sample hashes and word list are made-up examples.
+
+Evaluation guide
+
+See the [evaluation guide](docs/evaluation-guide.md) for a repeatable check, result interpretation, and limitations.
