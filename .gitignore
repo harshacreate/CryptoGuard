@@ -6,3 +6,13 @@ venv/
 .DS_Store
 
 .env
+
+.coverage
+coverage.xml
+*.sqlite3
+.env.*
+!.env.example
+*.log
+*.key
+*.pem
+SESSION_HANDOFF.md

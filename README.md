@@ -1,94 +1,42 @@
 CryptoGuard
+===========
 
-![CryptoGuard demo](demo/cryptoguard-demo.gif)
+CryptoGuard is a local app for checking password strength and encrypting files. It shows how repeated words and predictable patterns affect a password estimate.
 
-The walkthrough uses disposable demo-only strings. Never enter a password you use on another service.
-
-CryptoGuard is a local app for checking passwords, making passwords and passphrases, encrypting files, and comparing password storage methods. It also has a small John the Ripper demo that uses sample data.
-
-Design Project I, Semester III (2024 to 2025), B.Tech Cyber Security, Hindustan Institute of Technology and Science. Project by Malepati Sree Harsha.
-
-![CryptoGuard workbench](docs/screenshots/01-hero.png)
+I built CryptoGuard for Design Project I in my cybersecurity degree at Hindustan Institute of Technology and Science.
 
 What it does
+------------
 
-Checks password length, repeated and sequential patterns, common words, and common l33t substitutions. It shows how findings change the estimate at different guessing speeds.
+- Explains password strength estimates and generates passwords or passphrases.
+- Encrypts files with AES-256-GCM and checks for changes before decryption.
+- Compares the time different password storage methods take on your computer.
 
-Makes passwords with 12 to 64 characters or passphrases with 4 to 8 words.
+[Watch the demo](demo/cryptoguard-demo.gif) · [View the workbench](docs/screenshots/01-hero.png)
 
-Encrypts files with AES-256-GCM and PBKDF2 using a versioned, authenticated `.cguard` JSON envelope. It still decrypts legacy v1.0.0 files and rejects changed files or a wrong passphrase.
+Run locally
+-----------
 
-Makes file hashes and checks common hash formats.
+Install Docker with Docker Compose. From the project folder, run this command.
 
-Runs John the Ripper only on the sample hashes and word list in this project.
+    docker compose up -d --build
 
-Measures several password storage methods on the computer running the app. Argon2id is an opt-in benchmark and does not change the file-encryption format.
+Open [CryptoGuard](http://127.0.0.1:8101). Use a sample password and a disposable file. Keep your original file and avoid entering any password you use elsewhere.
 
-Results from one test
+To stop the services, run this command.
 
-In a one-core Docker test, PBKDF2-SHA256 with 600,000 rounds took about 231,328 times longer than MD5. That is about 2.7 extra random characters in a 95-character set. The speed depends on the computer.
+    docker compose down
 
-An opt-in Argon2id sample measured 379.7 hashes/s at 8 MiB, one pass, and one lane on macOS arm64. It is a small reproducible benchmark setting, not a production recommendation; see the [measurement note](docs/ARGON2ID_BENCHMARK.md).
+Tests
+-----
 
-Sample hashes found by John the Ripper: 8 of 9
+On macOS or Linux, run these commands from the project folder with Python 3.12.
 
-Automated tests: 19 passed
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    python -m pytest -q
 
-Password check speed under load: 1,535 requests per second
+The tests check that a file survives encryption and decryption and that changes to an encrypted file are detected. The password estimates are approximate.
 
-The sample hashes are for learning. They are not real account passwords.
-
-Run it
-
-With Docker:
-
-After a version tag is published, you can also run the GHCR image:
-
-```bash
-docker run --rm -p 127.0.0.1:8101:8000 ghcr.io/harshacreate/cryptoguard:latest
-```
-
-Or build locally with Compose:
-
-```bash
-docker compose up --build -d
-open http://localhost:8101
-docker compose down
-```
-
-Without Docker:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-make test
-python -m cryptoguard.kdf_bench --argon2  # optional, default 64 MiB / 3 passes / 1 lane
-make run
-```
-
-The app uses the local computer. See [SECURITY.md](SECURITY.md) for how it handles requests and files.
-
-Limits
-
-This is a learning project and has not had an outside security review. The password score uses a small local pattern list, not a trained estimator or a crack-time guarantee. Argon2id is benchmark-only; the `.cguard` v1 file format still uses PBKDF2, and host timings do not describe attacker-wide cracking rates.
-
-More information
-
-[`.cguard` v1 format](docs/CGUARD_FORMAT.md)
-
-[Argon2id benchmark record](docs/ARGON2ID_BENCHMARK.md)
-
-[Project overview](PROJECT_OVERVIEW.md)
-
-[Screenshots and diagrams](docs/README.md)
-
-[Security notes](SECURITY.md)
-
-[Full project report](report/CryptoGuard_Project_Report.pdf)
-
-The code is under the MIT license. The sample hashes and word list are made-up examples.
-
-Evaluation guide
-
-See the [evaluation guide](docs/evaluation-guide.md) for a repeatable check, result interpretation, and limitations.
+[File format](docs/CGUARD_FORMAT.md) · [Benchmark results](docs/ARGON2ID_BENCHMARK.md) · [Evaluation guide](docs/evaluation-guide.md) · [Security notes](SECURITY.md) · [Project overview](PROJECT_OVERVIEW.md)
